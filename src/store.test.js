@@ -1,5 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
-import { buildMessage, createStore, messageLink, normalMobile } from "./store";
+import * as rules from "./store";
+
+const { buildMessage, createStore, messageLink, normalMobile } = rules;
 
 let store, saved;
 const form = { type: "single", fullName: "Asha Rao", mobileNo: "+91 98765-43210", password: "Secret123" };
@@ -48,4 +50,8 @@ test("message links are safe to open", () => {
   expect(text).toBe("Sale & more?\n\nAsha\nRao Sweets");
   expect(messageLink("whatsapp", "9876543210", text)).toBe("https://wa.me/919876543210?text=Sale%20%26%20more%3F%0A%0AAsha%0ARao%20Sweets");
   expect(messageLink("sms", "9876543210", "Hi")).toBe("sms:+919876543210?body=Hi");
+});
+test("the name of the receiver is put into the message", () => {
+  expect(rules.fillName("Hello {name}, bye {name}", " Ravi $& ")).toBe("Hello Ravi $&, bye Ravi $&");
+  expect(rules.fillName("Hello {name}, welcome", "")).toBe("Hello, welcome");
 });

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
-import { buildMessage, messageLink, normalMobile, showMobile } from "../store";
+import { buildMessage, fillName, messageLink, normalMobile, showMobile } from "../store";
 
 export default function SendMessage() {
   const { user, data, save } = useApp();
@@ -11,7 +11,8 @@ export default function SendMessage() {
   const [note, setNote] = useState("");
   const template = data.templates[channel];
 
-  function send({ mobile: input, text }, form) {
+  function send({ mobile: input, name, text: written }, form) {
+    const text = fillName(written, name);
     const mobile = normalMobile(input);
     if (!mobile) throw new Error("Enter a 10 digit mobile number");
     if (data.blocked.some((entry) => entry.mobile === mobile)) throw new Error(`${showMobile(mobile)} is blocked`);
@@ -22,6 +23,7 @@ export default function SendMessage() {
     save({ sent: [item, ...data.sent].slice(0, 500) });
     setNote(`Opened ${channel === "sms" ? "SMS" : "WhatsApp"} for ${showMobile(mobile)}. Press send there.`);
     form.elements.mobile.value = "";
+    form.elements.name.value = "";
   }
 
   return (
@@ -40,6 +42,7 @@ export default function SendMessage() {
       </div>
       <Form submit={channel === "sms" ? "Open SMS" : "Open WhatsApp"} action={send}>
         <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" required />
+        <Field label="Name (optional), replaces {name} in the message" name="name" maxLength={60} />
         <Field key={channel} label="Message" name="text" area defaultValue={template} maxLength={1000} required />
       </Form>
       {data.templates.file && (

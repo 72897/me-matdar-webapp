@@ -16,6 +16,7 @@ Volunteers in a local campaign call and message people from their own phones. Th
 ## Features
 
 - Saved SMS and WhatsApp templates, with your name and contact added at the end
+- Write `{name}` in a template to greet every receiver by name
 - Opens WhatsApp or SMS with the message ready. You press send yourself
 - Phone number check before anything opens
 - History with search

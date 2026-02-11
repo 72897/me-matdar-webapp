@@ -29,6 +29,9 @@ export function buildMessage(text, user, settings) {
   return settings.signature ? `${text.trim()}\n\n${signature}` : text.trim();
 }
 
+/** Replaces {name}. Without a name the word disappears together with the space before it. */
+export const fillName = (text, name) => (name.trim() ? text.replaceAll("{name}", () => name.trim()) : text.replace(/ ?\{name\}/g, ""));
+
 export function createStore(storage = localStorage) {
   function read() {
     try {
