@@ -65,6 +65,9 @@ export function lastWeek(sent, now = new Date()) {
   });
 }
 
+/** The last name that was used for a number. Older messages have none. */
+export const nameFor = (sent, mobile) => sent.find((item) => item.mobile === mobile && item.name)?.name ?? "";
+
 export function createStore(storage = localStorage) {
   function read() {
     try {

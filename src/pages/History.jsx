@@ -10,7 +10,7 @@ export default function History() {
   const [query, setQuery] = useState("");
   const digits = query.replace(/\D/g, "");
   const shown = data.sent.filter(
-    (item) => item.text.toLowerCase().includes(query.toLowerCase()) || (digits && item.mobile.includes(digits))
+    (item) => `${item.name ?? ""} ${item.text}`.toLowerCase().includes(query.toLowerCase()) || (digits && item.mobile.includes(digits))
   );
 
   function download() {
@@ -28,7 +28,7 @@ export default function History() {
       <ul>
         {shown.map((item) => (
           <li key={item.id} className="py-3 border-b">
-            <p className="font-semibold">{showMobile(item.mobile)} by {item.channel === "sms" ? "SMS" : "WhatsApp"}</p>
+            <p className="font-semibold">{item.name && `${item.name}, `}{showMobile(item.mobile)} by {item.channel === "sms" ? "SMS" : "WhatsApp"}</p>
             <p className="wrap-anywhere">{item.text}</p>
             <time className="text-sm text-gray-600">{new Date(item.at).toLocaleString("en-IN")}</time>
             <Link to="/autocall" state={{ channel: item.channel, mobile: item.mobile, text: item.text }} className="ml-3 text-sm underline">Send again</Link>

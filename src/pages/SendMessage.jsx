@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
-import { buildMessage, fillName, messageLink, normalMobile, recentNumbers, sentToday, showMobile, smsParts } from "../store";
+import { buildMessage, fillName, messageLink, nameFor, normalMobile, recentNumbers, sentToday, showMobile, smsParts } from "../store";
 
 export default function SendMessage() {
   const { user, data, save } = useApp();
@@ -23,7 +23,7 @@ export default function SendMessage() {
     if (sentToday(data.sent, mobile) && !window.confirm(`You already messaged ${showMobile(mobile)} in the last 24 hours. Send again?`)) return;
 
     window.open(messageLink(channel, mobile, buildMessage(text, user, data.settings)), "_blank", "noopener");
-    const item = { id: crypto.randomUUID(), mobile, channel, text: text.trim(), at: new Date().toISOString() };
+    const item = { id: crypto.randomUUID(), mobile, name: name.trim(), channel, text: text.trim(), at: new Date().toISOString() };
     save({ sent: [item, ...data.sent].slice(0, 500) });
     setNote(`Opened ${channel === "sms" ? "SMS" : "WhatsApp"} for ${showMobile(mobile)}. Press send there.`);
     form.elements.mobile.value = "";
@@ -49,7 +49,7 @@ export default function SendMessage() {
       </div>
       <Form submit={channel === "sms" ? "Open SMS" : "Open WhatsApp"} action={send}>
         <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" defaultValue={again?.mobile} list="recent" required />
-        <datalist id="recent">{recentNumbers(data.sent, data.blocked).map((mobile) => <option key={mobile} value={showMobile(mobile)} />)}</datalist>
+        <datalist id="recent">{recentNumbers(data.sent, data.blocked).map((mobile) => <option key={mobile} value={showMobile(mobile)}>{nameFor(data.sent, mobile)}</option>)}</datalist>
         <Field label="Name (optional), replaces {name} in the message" name="name" maxLength={60} />
         <Field key={channel} label="Message" name="text" area defaultValue={template} onChange={(event) => setTyped(event.target.value)} maxLength={1000} required />
         {channel === "sms" && <p className="text-sm text-gray-600">{size.length} characters with your signature, {size.parts} SMS</p>}

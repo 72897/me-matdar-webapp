@@ -83,3 +83,8 @@ test("messages are counted for each of the last seven days", () => {
   expect(week.map((day) => day.count)).toEqual([1, 0, 0, 0, 0, 0, 2]);
   expect(week.at(-1).label).toBe("Wed");
 });
+test("the last name of a number is found", () => {
+  const sent = [{ mobile: "1" }, { mobile: "1", name: "Ravi" }, { mobile: "1", name: "Old" }];
+  expect(rules.nameFor(sent, "1")).toBe("Ravi");
+  expect(rules.nameFor(sent, "2")).toBe("");
+});
