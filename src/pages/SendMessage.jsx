@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
-import { buildMessage, fillName, messageLink, normalMobile, showMobile } from "../store";
+import { buildMessage, fillName, messageLink, normalMobile, recentNumbers, sentToday, showMobile, smsParts } from "../store";
 
 export default function SendMessage() {
   const { user, data, save } = useApp();
   const [channel, setChannel] = useState(data.settings.channel);
   const [note, setNote] = useState("");
   const template = data.templates[channel];
+  const [typed, setTyped] = useState(null);
+  const size = smsParts(buildMessage(typed ?? template, user, data.settings));
 
   function send({ mobile: input, name, text: written }, form) {
     const text = fillName(written, name);
@@ -17,6 +19,7 @@ export default function SendMessage() {
     if (!mobile) throw new Error("Enter a 10 digit mobile number");
     if (data.blocked.some((entry) => entry.mobile === mobile)) throw new Error(`${showMobile(mobile)} is blocked`);
     if (!text.trim()) throw new Error("Write a message first");
+    if (sentToday(data.sent, mobile) && !window.confirm(`You already messaged ${showMobile(mobile)} in the last 24 hours. Send again?`)) return;
 
     window.open(messageLink(channel, mobile, buildMessage(text, user, data.settings)), "_blank", "noopener");
     const item = { id: crypto.randomUUID(), mobile, channel, text: text.trim(), at: new Date().toISOString() };
@@ -33,7 +36,10 @@ export default function SendMessage() {
           <button
             key={value}
             aria-pressed={channel === value}
-            onClick={() => setChannel(value)}
+            onClick={() => {
+              setChannel(value);
+              setTyped(null);
+            }}
             className={`grow p-2 rounded-full border border-purple-700 ${channel === value ? "bg-purple-700 text-white" : ""}`}
           >
             {label}
@@ -41,9 +47,11 @@ export default function SendMessage() {
         ))}
       </div>
       <Form submit={channel === "sms" ? "Open SMS" : "Open WhatsApp"} action={send}>
-        <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" required />
+        <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" list="recent" required />
+        <datalist id="recent">{recentNumbers(data.sent, data.blocked).map((mobile) => <option key={mobile} value={showMobile(mobile)} />)}</datalist>
         <Field label="Name (optional), replaces {name} in the message" name="name" maxLength={60} />
-        <Field key={channel} label="Message" name="text" area defaultValue={template} maxLength={1000} required />
+        <Field key={channel} label="Message" name="text" area defaultValue={template} onChange={(event) => setTyped(event.target.value)} maxLength={1000} required />
+        {channel === "sms" && <p className="text-sm text-gray-600">{size.length} characters with your signature, {size.parts} SMS</p>}
       </Form>
       {data.templates.file && (
         <p className="mt-3 text-sm">

@@ -55,3 +55,20 @@ test("the name of the receiver is put into the message", () => {
   expect(rules.fillName("Hello {name}, bye {name}", " Ravi $& ")).toBe("Hello Ravi $&, bye Ravi $&");
   expect(rules.fillName("Hello {name}, welcome", "")).toBe("Hello, welcome");
 });
+test("SMS parts for English and for other scripts", () => {
+  expect(rules.smsParts("")).toEqual({ length: 0, parts: 0 });
+  expect(rules.smsParts("a".repeat(160)).parts).toBe(1);
+  expect(rules.smsParts("a".repeat(161)).parts).toBe(2);
+  expect(rules.smsParts("न".repeat(70)).parts).toBe(1);
+  expect(rules.smsParts("न".repeat(135)).parts).toBe(3);
+});
+test("recent numbers are listed once and without blocked ones", () => {
+  const sent = ["3", "1", "3", "2"].map((mobile) => ({ mobile }));
+  expect(rules.recentNumbers(sent, [{ mobile: "1" }])).toEqual(["3", "2"]);
+});
+test("a number counts as messaged for 24 hours", () => {
+  const sent = [{ mobile: "9876543210", at: "2026-01-01T10:00:00.000Z" }];
+  expect(rules.sentToday(sent, "9876543210", Date.parse("2026-01-02T09:59:00Z"))).toBe(true);
+  expect(rules.sentToday(sent, "9876543210", Date.parse("2026-01-02T10:01:00Z"))).toBe(false);
+  expect(rules.sentToday(sent, "9123456789", Date.parse("2026-01-01T10:01:00Z"))).toBe(false);
+});

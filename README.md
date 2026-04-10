@@ -19,8 +19,10 @@ Volunteers in a local campaign call and message people from their own phones. Th
 - Write `{name}` in a template to greet every receiver by name
 - Opens WhatsApp or SMS with the message ready. You press send yourself
 - Phone number check before anything opens
+- Shows how many SMS a message needs, also for Hindi and Marathi
 - History with search
 - Block list: blocked numbers cannot be messaged
+- Asks first when a number already got a message in the last 24 hours
 - Banner maker with your name and text, saved as a picture
 - Separate data for each account on the device
 

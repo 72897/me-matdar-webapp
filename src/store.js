@@ -32,6 +32,22 @@ export function buildMessage(text, user, settings) {
 /** Replaces {name}. Without a name the word disappears together with the space before it. */
 export const fillName = (text, name) => (name.trim() ? text.replaceAll("{name}", () => name.trim()) : text.replace(/ ?\{name\}/g, ""));
 
+// The basic GSM alphabet. Any other letter, such as Hindi or an emoji, makes every part shorter.
+const GSM = /^[\n\r !"#$%&'()*+,\-./0-9:;<=>?@A-Z_a-z£¥èéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉ¤¡ÄÖÑÜ§¿äöñüà]*$/;
+
+export function smsParts(text) {
+  const [single, joined] = GSM.test(text) ? [160, 153] : [70, 67];
+  const length = text.length;
+  return { length, parts: length === 0 ? 0 : length <= single ? 1 : Math.ceil(length / joined) };
+}
+
+/** Every number once, the last used first. */
+export const recentNumbers = (sent, blocked = []) =>
+  [...new Set(sent.map((item) => item.mobile))].filter((mobile) => !blocked.some((entry) => entry.mobile === mobile)).slice(0, 50);
+
+export const sentToday = (sent, mobile, now = Date.now()) =>
+  sent.some((item) => item.mobile === mobile && now - Date.parse(item.at) < 24 * 60 * 60 * 1000);
+
 export function createStore(storage = localStorage) {
   function read() {
     try {
