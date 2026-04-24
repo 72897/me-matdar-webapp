@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Button, Field } from "../components/ui";
@@ -22,6 +23,7 @@ export default function History() {
             <p className="font-semibold">{showMobile(item.mobile)} by {item.channel === "sms" ? "SMS" : "WhatsApp"}</p>
             <p className="wrap-anywhere">{item.text}</p>
             <time className="text-sm text-gray-600">{new Date(item.at).toLocaleString("en-IN")}</time>
+            <Link to="/autocall" state={{ channel: item.channel, mobile: item.mobile, text: item.text }} className="ml-3 text-sm underline">Send again</Link>
           </li>
         ))}
       </ul>

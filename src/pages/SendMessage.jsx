@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
@@ -7,9 +7,10 @@ import { buildMessage, fillName, messageLink, normalMobile, recentNumbers, sentT
 
 export default function SendMessage() {
   const { user, data, save } = useApp();
-  const [channel, setChannel] = useState(data.settings.channel);
+  const again = useLocation().state; // set by "Send again" in the history
+  const [channel, setChannel] = useState(again?.channel ?? data.settings.channel);
   const [note, setNote] = useState("");
-  const template = data.templates[channel];
+  const template = again?.text ?? data.templates[channel];
   const [typed, setTyped] = useState(null);
   const size = smsParts(buildMessage(typed ?? template, user, data.settings));
 
@@ -47,7 +48,7 @@ export default function SendMessage() {
         ))}
       </div>
       <Form submit={channel === "sms" ? "Open SMS" : "Open WhatsApp"} action={send}>
-        <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" list="recent" required />
+        <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" defaultValue={again?.mobile} list="recent" required />
         <datalist id="recent">{recentNumbers(data.sent, data.blocked).map((mobile) => <option key={mobile} value={showMobile(mobile)} />)}</datalist>
         <Field label="Name (optional), replaces {name} in the message" name="name" maxLength={60} />
         <Field key={channel} label="Message" name="text" area defaultValue={template} onChange={(event) => setTyped(event.target.value)} maxLength={1000} required />
