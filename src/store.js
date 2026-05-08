@@ -68,6 +68,18 @@ export function lastWeek(sent, now = new Date()) {
 /** The last name that was used for a number. Older messages have none. */
 export const nameFor = (sent, mobile) => sent.find((item) => item.mobile === mobile && item.name)?.name ?? "";
 
+/** One number per line, or separated by commas. Returns the good ones once and the text of the others. */
+export function readNumbers(text) {
+  const mobiles = new Set();
+  const wrong = [];
+  for (const part of text.split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean)) {
+    const mobile = normalMobile(part);
+    if (mobile) mobiles.add(mobile);
+    else wrong.push(part);
+  }
+  return { mobiles: [...mobiles], wrong };
+}
+
 export function createStore(storage = localStorage) {
   function read() {
     try {

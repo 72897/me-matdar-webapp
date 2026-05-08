@@ -3,7 +3,7 @@ import { IoMdClose } from "react-icons/io";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
-import { normalMobile, showMobile } from "../store";
+import { normalMobile, readNumbers, showMobile } from "../store";
 
 export default function BlockNumber() {
   const { data, save } = useApp();
@@ -16,6 +16,14 @@ export default function BlockNumber() {
     form.reset();
   }
 
+  function addMany({ numbers }, form) {
+    const { mobiles, wrong } = readNumbers(numbers);
+    const fresh = mobiles.filter((mobile) => !data.blocked.some((entry) => entry.mobile === mobile));
+    if (fresh.length) save({ blocked: [...data.blocked, ...fresh.map((mobile) => ({ mobile, name: "" }))] });
+    form.elements.numbers.value = wrong.join("\n");
+    if (wrong.length) throw new Error(`${fresh.length} blocked. These are not mobile numbers: ${wrong.join(", ")}`);
+  }
+
   return (
     <Page title="Blocked Numbers">
       <p className="mb-4 text-sm text-gray-600">You cannot send a message from this app to a blocked number by mistake.</p>
@@ -23,6 +31,12 @@ export default function BlockNumber() {
         <Field label="Mobile number" name="number" type="tel" required />
         <Field label="Name (optional)" name="name" maxLength={60} />
       </Form>
+      <details className="mt-4">
+        <summary className="cursor-pointer underline mb-3">Block several numbers</summary>
+        <Form submit="Block All" action={addMany}>
+          <Field label="One number per line" name="numbers" area required />
+        </Form>
+      </details>
       <ul className="mt-6">
         {data.blocked.length === 0 && <li className="text-center text-gray-600">No blocked numbers</li>}
         {data.blocked.map((entry) => (

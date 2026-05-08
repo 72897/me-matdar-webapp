@@ -88,3 +88,7 @@ test("the last name of a number is found", () => {
   expect(rules.nameFor(sent, "1")).toBe("Ravi");
   expect(rules.nameFor(sent, "2")).toBe("");
 });
+test("many numbers are read at once", () => {
+  expect(rules.readNumbers("98765 43210\n+91 9123456789, 9876543210;12345\n\n")).toEqual({ mobiles: ["9876543210", "9123456789"], wrong: ["12345"] });
+  expect(rules.readNumbers("")).toEqual({ mobiles: [], wrong: [] });
+});
