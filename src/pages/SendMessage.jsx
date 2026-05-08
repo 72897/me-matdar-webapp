@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Field, Form } from "../components/ui";
+import { EXAMPLES } from "../examples";
 import { buildMessage, fillName, messageLink, nameFor, normalMobile, recentNumbers, sentToday, showMobile, smsParts } from "../store";
 
 export default function SendMessage() {
@@ -10,7 +11,8 @@ export default function SendMessage() {
   const again = useLocation().state; // set by "Send again" in the history
   const [channel, setChannel] = useState(again?.channel ?? data.settings.channel);
   const [note, setNote] = useState("");
-  const template = again?.text ?? data.templates[channel];
+  const [example, setExample] = useState("");
+  const template = EXAMPLES[example] ?? again?.text ?? data.templates[channel];
   const [typed, setTyped] = useState(null);
   const size = smsParts(buildMessage(typed ?? template, user, data.settings));
 
@@ -51,7 +53,21 @@ export default function SendMessage() {
         <Field label="Mobile number" name="mobile" type="tel" placeholder="98765 43210" defaultValue={again?.mobile} list="recent" required />
         <datalist id="recent">{recentNumbers(data.sent, data.blocked).map((mobile) => <option key={mobile} value={showMobile(mobile)}>{nameFor(data.sent, mobile)}</option>)}</datalist>
         <Field label="Name (optional), replaces {name} in the message" name="name" maxLength={60} />
-        <Field key={channel} label="Message" name="text" area defaultValue={template} onChange={(event) => setTyped(event.target.value)} maxLength={1000} required />
+        <label className="block text-sm font-semibold">
+          Start from an example
+          <select
+            value={example}
+            onChange={(event) => {
+              setExample(event.target.value);
+              setTyped(null);
+            }}
+            className="w-full mt-1 p-2 border rounded-xl border-purple-700 font-normal"
+          >
+            <option value="">My own template</option>
+            {Object.keys(EXAMPLES).map((title) => <option key={title}>{title}</option>)}
+          </select>
+        </label>
+        <Field key={`${channel} ${example}`} label="Message" name="text" area defaultValue={template} onChange={(event) => setTyped(event.target.value)} maxLength={1000} required />
         {channel === "sms" && <p className="text-sm text-gray-600">{size.length} characters with your signature, {size.parts} SMS</p>}
       </Form>
       {data.templates.file && (
