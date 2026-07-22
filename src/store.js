@@ -80,6 +80,11 @@ export function readNumbers(text) {
   return { mobiles: [...mobiles], wrong };
 }
 
+export function greeting(now = new Date()) {
+  const hour = now.getHours();
+  return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
+}
+
 export function createStore(storage = localStorage) {
   function read() {
     try {

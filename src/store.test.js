@@ -92,3 +92,7 @@ test("many numbers are read at once", () => {
   expect(rules.readNumbers("98765 43210\n+91 9123456789, 9876543210;12345\n\n")).toEqual({ mobiles: ["9876543210", "9123456789"], wrong: ["12345"] });
   expect(rules.readNumbers("")).toEqual({ mobiles: [], wrong: [] });
 });
+test("the greeting follows the clock", () => {
+  const at = (hour) => rules.greeting(new Date(2026, 0, 1, hour));
+  expect([4, 5, 11, 12, 16, 17, 23].map(at)).toEqual(["Good evening", "Good morning", "Good morning", "Good afternoon", "Good afternoon", "Good evening", "Good evening"]);
+});

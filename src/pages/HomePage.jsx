@@ -3,7 +3,7 @@ import { FaBan, FaHistory, FaImage, FaPaperPlane, FaRegFileAlt, FaShareAlt } fro
 import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
-import { lastWeek } from "../store";
+import { greeting, lastWeek } from "../store";
 
 const features = [
   ["/autocall", "Send Message", FaPaperPlane],
@@ -25,6 +25,7 @@ export default function HomePage() {
   return (
     <Page title="Home Page" back={false}>
       <section className="p-4 rounded-lg bg-purple-700 text-white">
+        <p>{greeting()}</p>
         <h2 className="text-lg font-bold">{user.businessName || user.fullName}</h2>
         <p className="text-sm">User ID {user.userId}</p>
       </section>
