@@ -25,6 +25,9 @@ Volunteers in a local campaign call and message people from their own phones. Th
 - Asks first when a number already got a message in the last 24 hours
 - Banner maker with your name and text, saved as a picture
 - Chart of the messages of the last seven days
+- Example messages for festivals, payments, appointments and offers
+- Block many numbers at once
+- Backup file to move to another phone or browser
 - Separate data for each account on the device
 
 ## Built with
