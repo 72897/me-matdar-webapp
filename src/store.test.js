@@ -1,0 +1,51 @@
+import { beforeEach, expect, test } from "vitest";
+import { buildMessage, createStore, messageLink, normalMobile } from "./store";
+
+let store, saved;
+const form = { type: "single", fullName: "Asha Rao", mobileNo: "+91 98765-43210", password: "Secret123" };
+
+beforeEach(() => {
+  saved = new Map();
+  store = createStore({ getItem: (k) => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, v) });
+});
+
+test("mobile numbers in every common form", () => {
+  for (const text of ["9876543210", "98765 43210", "+91 98765-43210", "09876543210"]) expect(normalMobile(text)).toBe("9876543210");
+  for (const text of ["12345", "1234567890", "", null]) expect(normalMobile(text)).toBeNull();
+});
+test("logging out keeps the account and its data", async () => {
+  const { userId } = await store.register(form);
+  store.setData(userId, { ...store.getData(userId), blocked: [{ mobile: "9000000000", name: "" }] });
+  store.logout();
+  expect(store.currentUser()).toBeNull();
+  await store.login("9876543210", "Secret123");
+  expect(store.getData(userId).blocked).toHaveLength(1);
+  await store.login(userId.toLowerCase(), "Secret123");
+});
+test("corporate users can log in too", async () => {
+  await expect(store.register({ ...form, type: "corporate" })).rejects.toThrow("business name");
+  await store.register({ ...form, type: "corporate", businessName: "Rao Sweets" });
+  store.logout();
+  expect((await store.login("9876543210", "Secret123")).businessName).toBe("Rao Sweets");
+});
+test("passwords are not stored, and wrong ones are refused", async () => {
+  const user = await store.register(form);
+  expect(JSON.stringify([...saved])).not.toContain("Secret123");
+  expect(user).not.toHaveProperty("hash");
+  await expect(store.login("9876543210", "wrong")).rejects.toThrow("Wrong");
+  await expect(store.register(form)).rejects.toThrow("already registered");
+});
+test("two accounts do not share data, and deleting one keeps the other", async () => {
+  const a = await store.register(form);
+  const b = await store.register({ ...form, mobileNo: "9123456789" });
+  store.setData(a.userId, { ...store.getData(a.userId), sent: [1] });
+  expect(store.getData(b.userId).sent).toEqual([]);
+  store.deleteAccount(b.userId);
+  expect((await store.login("9876543210", "Secret123")).userId).toBe(a.userId);
+});
+test("message links are safe to open", () => {
+  const text = buildMessage("Sale & more?", { fullName: "Asha", businessName: "Rao Sweets" }, { signature: true });
+  expect(text).toBe("Sale & more?\n\nAsha\nRao Sweets");
+  expect(messageLink("whatsapp", "9876543210", text)).toBe("https://wa.me/919876543210?text=Sale%20%26%20more%3F%0A%0AAsha%0ARao%20Sweets");
+  expect(messageLink("sms", "9876543210", "Hi")).toBe("sms:+919876543210?body=Hi");
+});
