@@ -48,6 +48,23 @@ export const recentNumbers = (sent, blocked = []) =>
 export const sentToday = (sent, mobile, now = Date.now()) =>
   sent.some((item) => item.mobile === mobile && now - Date.parse(item.at) < 24 * 60 * 60 * 1000);
 
+// A leading = + - or @ would run as a formula in a spreadsheet
+const cell = (value) => `"${(/^[=+\-@\t\r]/.test(value) ? `'${value}` : value).replaceAll('"', '""')}"`;
+
+export const historyCsv = (sent) =>
+  [["Date", "Mobile", "Channel", "Message"], ...sent.map((item) => [item.at, item.mobile, item.channel, item.text])]
+    .map((row) => row.map(cell).join(","))
+    .join("\r\n");
+
+/** [{ label: "Mon", count }] from six days ago until today. */
+export function lastWeek(sent, now = new Date()) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i);
+    const count = sent.filter((item) => new Date(item.at).toDateString() === day.toDateString()).length;
+    return { label: day.toLocaleDateString("en", { weekday: "short" }), count };
+  });
+}
+
 export function createStore(storage = localStorage) {
   function read() {
     try {

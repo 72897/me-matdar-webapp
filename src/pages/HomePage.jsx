@@ -3,6 +3,7 @@ import { FaBan, FaHistory, FaImage, FaPaperPlane, FaRegFileAlt, FaShareAlt } fro
 import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
+import { lastWeek } from "../store";
 
 const features = [
   ["/autocall", "Send Message", FaPaperPlane],
@@ -17,6 +18,9 @@ export default function HomePage() {
   const { user, data } = useApp();
   const today = data.sent.filter((item) => new Date(item.at).toDateString() === new Date().toDateString()).length;
   const numbers = [["Messages today", today], ["All messages", data.sent.length], ["Blocked numbers", data.blocked.length]];
+
+  const week = lastWeek(data.sent);
+  const most = Math.max(1, ...week.map((day) => day.count));
 
   return (
     <Page title="Home Page" back={false}>
@@ -42,6 +46,17 @@ export default function HomePage() {
           </div>
         ))}
       </dl>
+
+      <h2 className="mt-6 font-semibold">Last seven days</h2>
+      <ul className="mt-2 flex items-end gap-2 h-32">
+        {week.map(({ label, count }) => (
+          <li key={label} className="grow flex flex-col justify-end items-center h-full text-sm">
+            <span>{count}</span>
+            <span className="w-full bg-purple-600 rounded-t" style={{ height: `${(count / most) * 60}%` }} />
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
     </Page>
   );
 }

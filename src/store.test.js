@@ -72,3 +72,14 @@ test("a number counts as messaged for 24 hours", () => {
   expect(rules.sentToday(sent, "9876543210", Date.parse("2026-01-02T10:01:00Z"))).toBe(false);
   expect(rules.sentToday(sent, "9123456789", Date.parse("2026-01-01T10:01:00Z"))).toBe(false);
 });
+test("the history file is safe to open in a spreadsheet", () => {
+  const csv = rules.historyCsv([{ at: "2026-01-01", mobile: "9876543210", channel: "sms", text: '=1+1 "hi"' }]);
+  expect(csv).toBe('"Date","Mobile","Channel","Message"\r\n"2026-01-01","9876543210","sms","\'=1+1 ""hi"""');
+});
+test("messages are counted for each of the last seven days", () => {
+  const now = new Date(2026, 0, 7, 12);
+  const at = (day) => ({ at: new Date(2026, 0, day, 23, 59).toISOString() });
+  const week = rules.lastWeek([at(7), at(7), at(1), { at: new Date(2025, 11, 31).toISOString() }], now);
+  expect(week.map((day) => day.count)).toEqual([1, 0, 0, 0, 0, 0, 2]);
+  expect(week.at(-1).label).toBe("Wed");
+});

@@ -20,10 +20,11 @@ Volunteers in a local campaign call and message people from their own phones. Th
 - Opens WhatsApp or SMS with the message ready. You press send yourself
 - Phone number check before anything opens
 - Shows how many SMS a message needs, also for Hindi and Marathi
-- History with search
+- History with search, "send again" and a CSV file
 - Block list: blocked numbers cannot be messaged
 - Asks first when a number already got a message in the last 24 hours
 - Banner maker with your name and text, saved as a picture
+- Chart of the messages of the last seven days
 - Separate data for each account on the device
 
 ## Built with

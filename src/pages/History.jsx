@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../AppContext";
 import Page from "../components/Page";
 import { Button, Field } from "../components/ui";
-import { showMobile } from "../store";
+import { historyCsv, showMobile } from "../store";
 
 export default function History() {
   const { data, save } = useApp();
@@ -12,6 +12,14 @@ export default function History() {
   const shown = data.sent.filter(
     (item) => item.text.toLowerCase().includes(query.toLowerCase()) || (digits && item.mobile.includes(digits))
   );
+
+  function download() {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob(["\ufeff", historyCsv(shown)], { type: "text/csv" }));
+    link.download = "messages.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
 
   return (
     <Page title="Messages Sent">
@@ -28,7 +36,8 @@ export default function History() {
         ))}
       </ul>
       {data.sent.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
+          <Button onClick={download} disabled={shown.length === 0}>Save as CSV</Button>
           <Button onClick={() => window.confirm("Delete the whole list?") && save({ sent: [] })}>Clear list</Button>
         </div>
       )}
