@@ -1,79 +1,57 @@
-# मी मतदार (Mee Matadar) - Call Management App
+# Mee Matadar
 
-## Overview
-Mee Matadar is a React-based call management web application designed to efficiently handle and organize user interactions. The project ensures a seamless login experience and user-friendly navigation.
+A message and contact helper for local election and community campaigns. Mee Matadar means "I am a voter" in Marathi.
+
+## The problem it solves
+
+Volunteers in a local campaign call and message people from their own phones. They type the same text again and again, forget who was already contacted and call people who asked not to be called.
+
+**What users run into**
+
+- The same message is typed dozens of times
+- Nobody knows who was contacted, or when
+- People who said no are contacted again
+- A simple banner for a festival or meeting needs a designer
 
 ## Features
-- **Login Authentication**: Users must log in to access the application.
-- **User Dashboard**: A clean and interactive dashboard to manage calls.
-- **Call Logs**: View and track incoming and outgoing calls.
-- **React Router Integration**: Ensures smooth navigation across the app.
-- **Responsive Design**: Fully optimized for desktop and mobile devices.
 
-## Installation
-### Prerequisites
-Ensure you have the following installed on your system:
-- Node.js (latest LTS version recommended)
-- npm or yarn
+- Saved SMS and WhatsApp templates, with your name and contact added at the end
+- Opens WhatsApp or SMS with the message ready. You press send yourself
+- Phone number check before anything opens
+- History with search
+- Block list: blocked numbers cannot be messaged
+- Banner maker with your name and text, saved as a picture
+- Separate data for each account on the device
 
-### Steps to Run Locally
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/your-username/mee-matadar.git
-   cd mee-matadar
-   ```
+## Built with
 
-2. **Install Dependencies**
-   ```bash
-   npm install  # or yarn install
-   ```
+- React 19, React Router and Vite
+- Web Crypto API for passwords
+- Vitest
 
-3. **Start the Development Server**
-   ```bash
-   npm start  # or yarn start
-   ```
-   This will start the application at `http://localhost:3000/`
+## Run it locally
 
-## Project Structure
-```
-mee-matadar/
-│-- public/
-│   ├── index.html
-│   ├── logo.jpg
-│-- src/
-│   ├── components/   # Reusable UI components
-│   ├── pages/        # Page-specific components
-│   ├── App.js        # Main application file
-│   ├── index.js      # Entry point
-│   ├── styles/       # CSS and styling
-│-- package.json
-│-- README.md
+```bash
+git clone https://github.com/72897/me-matdar-webapp.git
+cd me-matdar-webapp
+npm install
+npm start
 ```
 
-## Usage
-- Open `http://localhost:3000/` in your browser.
-- The **Login Page** appears first.
-- After successful login, users are redirected to the dashboard.
+Open http://localhost:3000.
 
-## Technologies Used
-- **React.js**
-- **React Router**
-- **JavaScript (ES6+)**
-- **CSS** (for styling)
+| Command | What it does |
+| --- | --- |
+| `npm start` | Development server |
+| `npm run build` | Production build in `build/` |
+| `npm test` | Unit tests |
 
-## Contributing
-We welcome contributions! Follow these steps:
-1. Fork the repository
-2. Create a new branch (`git checkout -b feature-branch`)
-3. Commit your changes (`git commit -m "Added new feature"`)
-4. Push to the branch (`git push origin feature-branch`)
-5. Open a pull request
+Needs Node.js 22 or newer.
 
-## License
-This project is licensed under the [MIT License](LICENSE).
+## Good to know
 
-## Contact
-For any queries, feel free to reach out at:
-📧 Email: kunalsingh203001@gmail.com
-📌 GitHub: [Your GitHub Profile](https://github.com/72897)
+There is no server. Accounts, history and templates stay in the browser where they were made. The app does not send anything on its own. Message only people who agreed to it, and follow the election and telecom rules for your area.
 
+## Author
+
+Kunal Singh, [github.com/72897](https://github.com/72897)
