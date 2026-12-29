@@ -36,24 +36,35 @@ Volunteers in a local campaign call and message people from their own phones. Th
 - Web Crypto API for passwords
 - Vitest
 
-## Run it locally
+## How to run it
 
-```bash
-git clone https://github.com/72897/me-matdar-webapp.git
-cd me-matdar-webapp
-npm install
-npm start
-```
+1. Install [Node.js](https://nodejs.org) 22 or newer.
 
-Open http://localhost:3000.
+2. On this page, click the green **Code** button, then **Download ZIP**. Extract the ZIP file.
+
+3. Open the extracted folder. On Windows, click the address bar, type `cmd` and press Enter. A black window opens in this folder.
+
+4. Install the libraries. This is needed only once.
+
+   ```bash
+   npm install
+   ```
+
+5. Start the app.
+
+   ```bash
+   npm start
+   ```
+
+6. Open http://localhost:3000 in your browser.
+
+To stop the app, press Ctrl + C in the black window.
 
 | Command | What it does |
 | --- | --- |
 | `npm start` | Development server |
 | `npm run build` | Production build in `build/` |
 | `npm test` | Unit tests |
-
-Needs Node.js 22 or newer.
 
 ## Good to know
 
