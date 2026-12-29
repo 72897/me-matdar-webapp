@@ -29,7 +29,7 @@ const BlockNumber = () => {
   const handleAddNumber = () => {
     if (newNumber.trim() === "") return;
     const newEntry = {
-      id: blockedNumbers.length + 1,
+      id: Date.now(),
       number: newNumber,
       name: "Unknown",
     };

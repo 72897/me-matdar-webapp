@@ -25,25 +25,24 @@ import CategoryPage from "./components/CategoryPage";
 function App() {
   return (
     <Routes>
-      <Route element={<ProtectedRoute />}></Route>
-      <Route path="/home" element={<HomePage />} />
-      <Route path="/autocall" element={<AutocallMessage />} />
-      <Route path="/setmedia" element={<SetMediaMessage />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/contactus" element={<ContactUs />} />
-      <Route path="/navbar" element={<Navbar />} />
       <Route path="/" element={<Login />} />
-
-      <Route path="/shareapp" element={<Shareapp />} />
       <Route path="/register" element={<Register />} />
       <Route path="/singleuser" element={<SingleUser />} />
       <Route path="/corporateuser" element={<CorporateUser />} />
-      <Route path="/blocknumber" element={<BlockNumber />} />
 
-      {/* daily banner */}
-      <Route path="/dailybanner" element={<DailyBanner />} />
-
-      <Route path="/category/:type" element={<CategoryPage />} />
+      {/* Pages that need a logged in user */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/home" element={<HomePage />} />
+        <Route path="/autocall" element={<AutocallMessage />} />
+        <Route path="/setmedia" element={<SetMediaMessage />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/contactus" element={<ContactUs />} />
+        <Route path="/navbar" element={<Navbar />} />
+        <Route path="/shareapp" element={<Shareapp />} />
+        <Route path="/blocknumber" element={<BlockNumber />} />
+        <Route path="/dailybanner" element={<DailyBanner />} />
+        <Route path="/category/:type" element={<CategoryPage />} />
+      </Route>
     </Routes>
   );
 }
